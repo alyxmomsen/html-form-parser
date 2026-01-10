@@ -1,8 +1,22 @@
+const { createWriteStream } = require('fs');
+const { Readable } = require('stream');
 
 class FormManager {
 
     #files;
     #queue;
+
+    upload() {
+
+        for (const [id , filebundle ] of this.#files) {
+
+            const readstream = Readable.from(filebundle.body);
+
+            const writestream = createWriteStream('./upload/' + Date.now() + filebundle.filename);
+
+            readstream.pipe(writestream);
+        }
+    }
 
     getFiles() {
         return this.#files;
@@ -21,7 +35,6 @@ class FormManager {
                     contentType:_contentType,
                     body:_body ,
                 });
-
 
 
                 this.#queue.forEach(elem => {

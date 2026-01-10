@@ -35,6 +35,10 @@ async function _handleUpload(req , res) {
 
         }
 
+        console.log({ state: formmanager.getFiles() });
+        
+        formmanager.upload();
+
         res.end('ok');
     });
 
@@ -69,9 +73,9 @@ async function _handlePart (partBuffer) {
         inputname,
     } = await _parseHeadersPartString(headersPartBuffer.toString('utf-8'));
     // contentTypeStr, filenameStr, inputnameStr, bodyBuffer
-    const state = await formmanager.process(contentType, filename, inputname, bodyPartBuffer);
+    await formmanager.process(contentType, filename, inputname, bodyPartBuffer);
     
-    console.log({state:formmanager.getFiles()});
+    
 
 }
 
