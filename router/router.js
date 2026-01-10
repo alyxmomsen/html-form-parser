@@ -22,6 +22,22 @@ class _Router {
 
             if (match === null) continue;
 
+            // match params
+
+            const params = {};
+            routeBundle.keys.forEach((key , i) => {
+                params[key] = match[i + 1];
+            });
+            
+            const queryParams = await this.#extractQueryParams(queryStringLike);
+
+            // end  match params
+            req.params = params;
+            req.queryParams = queryParams;
+
+            await this.#executeMiddleware(req , res , this.#middleware);
+            await this.#executeMiddleware(req , res , routeBundle.middleware);
+
             routeBundle.handler(req, res);
             return;
         }
@@ -37,9 +53,54 @@ class _Router {
         await this.#addRoute(template , "POST" , handlers);
     }
 
+    async use(...middleware) {
+        
+        middleware.forEach(mw => {
+            this.#middleware.push(mw);
+        });
+    }
+
     #routes;
     #middleware;
     #acceptedMethods;
+
+    async #executeMiddleware(req , res ,middleware) {
+        let counter = 0;
+        const next = () => {
+
+            const middlewareLike = middleware[counter++];
+
+            if (middlewareLike === undefined) {
+                return;
+            }
+
+            middlewareLike(req , res , next);
+
+        }
+
+        next();
+
+    }
+
+    async #extractQueryParams(queryStringLike) {
+        
+        const params = {};
+
+        if (queryStringLike === undefined) {
+            return params;
+        }
+
+        const couples = queryStringLike.split('&');
+        couples.forEach(couple => {
+
+            const [key, value] = couple.split('=');
+            
+            if (key !== undefined && value !== undefined) {
+                params[key.toLowerCase()] = value;
+            }
+        });
+        return params;
+    }
     
     async #compileRouteBundle(template , handlers) {
 
