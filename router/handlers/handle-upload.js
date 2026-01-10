@@ -1,3 +1,6 @@
+const FormManager = require("../form-manager");
+
+const formmanager = new FormManager()
 
 async function _handleUpload(req , res) {
     
@@ -27,7 +30,7 @@ async function _handleUpload(req , res) {
     
         for (const part of parts) {
 
-            // console.log({part});
+            // console.log({ part: part.toString('utf-8')});
             await _handlePart(part);
 
         }
@@ -36,6 +39,8 @@ async function _handleUpload(req , res) {
     });
 
 }
+
+
 
 async function _handlePart (partBuffer) {
     
@@ -48,22 +53,69 @@ async function _handlePart (partBuffer) {
         return;
     }
 
-    let bodyPartEndBufferIndex = partBuffer[partBuffer.length];
-
     const headersPartBuffer = partBuffer.subarray(0, separatorIndex);
+
+    let bodyPartEndBufferIndex = partBuffer.length;
 
     if (partBuffer[partBuffer.length - 2] === 0x0d && partBuffer[partBuffer.length - 1] === 0x0a) {
         bodyPartEndBufferIndex -= 2;
     }
 
-    const bodyPartBuffer = partBuffer.subarray(separatorIndex + separatorBuffer.length , bodyPartEndBufferIndex)
-
-    console.log({headersPartBuffer:headersPartBuffer.toString('utf-8') , bodyPartBuffer});
+    const bodyPartBuffer = partBuffer.subarray(separatorIndex + separatorBuffer.length, bodyPartEndBufferIndex);
     
+    const {
+        contentType,
+        filename,
+        inputname,
+    } = await _parseHeadersPartString(headersPartBuffer.toString('utf-8'));
+    // contentTypeStr, filenameStr, inputnameStr, bodyBuffer
+    const state = await formmanager.process(contentType, filename, inputname, bodyPartBuffer);
+    
+    console.log({state:formmanager.getFiles()});
 
 }
 
+async function _parseHeadersPartString (headersPartString) {
+    
+    const headers = {};
 
+    console.log({ headersPartString });
+    
+    const rows = headersPartString.split(/\r\n/);
+
+    rows.forEach(row => {
+        const [key, value] = row.split(": ");
+        if (key !== undefined && value !== undefined) {
+            
+            headers[key.toLowerCase()] = value;
+        }
+
+    });
+
+    const contentDispositionString = headers['content-disposition'] || null;
+    const contentTypeStr = headers['content-type'] || null;
+
+    const { filename , inputname } = await _parseContentDispositionUtil(contentDispositionString);
+
+    console.log({contentDisposition: contentDispositionString , contentType: contentTypeStr});
+
+    return {
+        contentType: contentTypeStr,
+        filename,
+        inputname,
+    }
+
+    async function _parseContentDispositionUtil(contentDispositionString) {
+        
+        const inputnamematch = contentDispositionString.match(/name="([^"]+)"/);
+        const filenamematch = contentDispositionString.match(/filename="([^"]+)"/);
+
+        return {
+            inputname:inputnamematch !== null  ? inputnamematch[1] : null,
+            filename:filenamematch !== null  ? filenamematch[1] : null ,
+        }
+    }
+}
 
 async function _findIndex(buffer , separator , start = 0) {
 
