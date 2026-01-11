@@ -53,11 +53,12 @@ class FormManager {
             await _matchersFactory('caption', (subj, target) => {
                 const _target = this.#files.get(target.id);
 
-                console.log(_target);
                 _target[subj.surname] = subj.body;
             }) ,
             await _matchersFactory('option', (subj, target) => {
-                
+                const _target = this.#files.get(target.id);
+
+                _target[subj.surname] = subj.body;
             }) ,
         ];
 
