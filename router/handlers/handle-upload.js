@@ -37,7 +37,7 @@ async function _handleUpload(req , res) {
 
         console.log({ state: formmanager.getFiles() });
         
-        // formmanager.upload();
+        await formmanager.upload();
 
         res.end('ok');
     });

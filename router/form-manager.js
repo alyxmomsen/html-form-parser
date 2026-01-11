@@ -6,15 +6,35 @@ class FormManager {
     #files;
     #queue;
 
-    upload() {
+    async upload() {
+
+        const ext = {
+            'video/mp4': '.mp4',
+            'image/jpeg':'.jpg' ,
+        }
 
         for (const [id , filebundle ] of this.#files) {
 
+            
+            
+            const _ext = ext[filebundle.contentType] || await getExtUtil(filebundle.filename);
+            
+            if (!_ext) {
+                continue;
+            }
+            
+            console.log({_ext});
+            
+            
             const readstream = Readable.from(filebundle.body);
-
-            const writestream = createWriteStream('./upload/' + Date.now() + filebundle.filename);
-
+            const writestream = createWriteStream('./upload/' + Date.now() + _ext);
             readstream.pipe(writestream);
+        }
+
+        async function getExtUtil(filename) {
+            const match = filename.match(/\.[^$\s;\.]+$/);
+            return match === null ? null : match[0]; 
+
         }
     }
 
