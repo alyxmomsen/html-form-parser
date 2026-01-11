@@ -8,9 +8,6 @@
 <body>
     <div class="wrapper--main">
         <form action="/api/upload" method="post" enctype="multipart/form-data">
-            <input type="file" name="file.txt-1" id="" accept=".txt" placeholder="text file">
-            <input type="file" name="file.video-1" id="" accept=".mp4" placeholder="video">
-            <input type="file" name="file.picture-1" id="" accept=".jpg" placeholder="picture">
             <input type="text" name="caption.cap-1--picture-1--title" id="" placeholder="picture title">
             <input type="text" name="caption.cap-2--picture-1--description" id="" placeholder="picture description">
             <input type="text" name="caption.cap-3--video-1--title" id="" placeholder="video title">
@@ -19,6 +16,9 @@
             <input type="checkbox" name="option.opt-2--picture-1--dimensions" value="thumbnail" id="">
             <input type="radio" name="option.opt-3--video-1--torender" value="off" id="">
             <input type="radio" name="option.opt-3--video-1--torender" value="on" id="" checked>
+            <input type="file" name="file.txt-1" id="" accept=".txt" placeholder="text file">
+            <input type="file" name="file.video-1" id="" accept=".mp4" placeholder="video">
+            <input type="file" name="file.picture-1" id="" accept=".jpg" placeholder="picture">
             <input type="submit" value="submit">
         </form>
     </div>
