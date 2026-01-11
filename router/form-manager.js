@@ -22,82 +22,49 @@ class FormManager {
         return this.#files;
     }
 
-    async process(contentTypeStr, filenameStr, inputnameStr, bodyBuffer) {
+    async gulpOne(inputnameStr , filenameStr , contentTypeStr , bodyBuffer) {
 
-        const [type , id , ...attr] = inputnameStr.split('.');
+        const [subj , target , propertyName] = inputnameStr.split('--');
+        const [subjType, subjId] = subj.split('.', 2);
+        
+
+        const _subj = {
+            type: subjType, // data type
+            id: subjId, //
+            filename: filenameStr,
+            contentType: contentTypeStr,
+            body: bodyBuffer,
+            surname:propertyName ,
+        }
+
+        const _target = {
+            id: target,
+        }
 
         const matchers = [
-            await _inputProcessMatcherFactory('file', (_id , _filename , _contentType , _body , _attr) => {
-            
+            await _matchersFactory('file', (subj, target) => {
+                this.#files.set(subj.id, {
+                    filename: subj.filename,
+                    contentType: subj.contentType,
+                    body: subj.body,
+                    surname:subj.surname || null ,
+                });
+            }) ,
+            await _matchersFactory('caption', (subj, target) => {
+                const _target = this.#files.get(target.id);
+
+                console.log(_target);
+                _target[subj.surname] = subj.body;
+            }) ,
+            await _matchersFactory('option', (subj, target) => {
                 
-                this.#files.set(_id, {
-                    filename:_filename,
-                    contentType:_contentType,
-                    body:_body ,
-                });
-
-
-                this.#queue.forEach(elem => {
-
-                    if (elem.targetId === _id && elem.done === false) {
-
-                        const file = this.#files.get(_id);
-                        file[elem.fieldname] = elem.value;
-                        elem.done = true;
-                    }
-
-                });
-
-
-            }),
-            await _inputProcessMatcherFactory('caption', (_id , _filename , _contentType , _body , _attr) => {
-            
-                const filelike = this.#files.get(_id);
-
-                if (filelike === undefined) {
-                    
-                    this.#queue.push({
-                        targetId: _id, 
-                        fieldname: attr[0],
-                        value: _body.toString('utf-8'),
-                        done:false ,
-                    });
-
-                    console.log('handle undefinded case');
-                    // handle undefined case
-                    return;
-                }
-
-                filelike[attr[0]] = _body.toString('utf-8');
-
-            }),
-            await _inputProcessMatcherFactory('option', (_id , _filename , _contentType , _body , _attr) => {
-            
-                const filelike = this.#files.get(_id);
-
-                if(filelike === undefined) {
-                    console.log('handle undefinded case');
-                    // handle undefined case
-
-
-
-                    return;
-                }
-
-                filelike[attr[0]] = _body.toString('utf-8');
-
-            }),
+            }) ,
         ];
 
         for (const matcher of matchers) {
-
-            const handlerLike = matcher(type);
-
+            const handlerLike = matcher(_subj.type);
             if (handlerLike === null) continue;
-            
-            handlerLike(id , filenameStr , contentTypeStr , bodyBuffer , attr);
-            
-
+            handlerLike(_subj , _target);
         }
 
     }
@@ -111,19 +78,14 @@ class FormManager {
 
 module.exports = FormManager;
 
-async function _inputProcessMatcherFactory (type , handler) {
+async function _matchersFactory (type , handler) {
     
     return (_type) => {
-
-        if (_type === type) {
-            
-            return (...args) => {
-                handler(...args);
-            }
+        if (_type === type) return (subj , target) => {
+            handler(subj , target);
         }
 
         return null;
-
     }
 }
 

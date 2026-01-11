@@ -73,10 +73,8 @@ async function _handlePart (partBuffer) {
         inputname,
     } = await _parseHeadersPartString(headersPartBuffer.toString('utf-8'));
     // contentTypeStr, filenameStr, inputnameStr, bodyBuffer
-    await formmanager.process(contentType, filename, inputname, bodyPartBuffer);
-    
-    
 
+    await formmanager.gulpOne(inputname , filename , contentType , bodyPartBuffer);
 }
 
 async function _parseHeadersPartString (headersPartString) {
