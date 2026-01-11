@@ -43,20 +43,58 @@ class FormManager {
 
         const matchers = [
             await _matchersFactory('file', (subj, target) => {
-                this.#files.set(subj.id, {
+
+                const thisSubj = {
                     filename: subj.filename,
                     contentType: subj.contentType,
                     body: subj.body,
-                    surname:subj.surname || null ,
-                });
+                    surname: subj.surname || null,
+                };
+
+
+                for (const queueitem of this.#queue) {
+
+                    if (queueitem.id === subj.id && queueitem.done === false) {
+                        
+                        queueitem.handler(thisSubj);
+                        queueitem.done = true;
+                        continue;
+                    }
+
+                }
+
+                this.#files.set(subj.id, thisSubj);
             }) ,
             await _matchersFactory('caption', (subj, target) => {
                 const _target = this.#files.get(target.id);
 
+                if (_target === undefined) {
+                    this.#queue.push({
+                        id: target.id,
+                        handler: (_target) => {
+                            _target[subj.surname] = subj.body;
+                        }, 
+                        done:false ,
+                    });
+                    return;
+                }
+                
                 _target[subj.surname] = subj.body;
             }) ,
             await _matchersFactory('option', (subj, target) => {
                 const _target = this.#files.get(target.id);
+
+                if (_target === undefined) {
+                    
+                    this.#queue.push({
+                        id: target.id,
+                        handler: (_target) => {
+                            _target[subj.surname] = subj.body;
+                        }, 
+                        done:false ,
+                    });
+                    return;
+                }
 
                 _target[subj.surname] = subj.body;
             }) ,
